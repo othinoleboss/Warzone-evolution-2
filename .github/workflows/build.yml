@@ -11,16 +11,17 @@ jobs:
           distribution: 'temurin'
       - name: Unzip project
         run: |
-          ls -la
           for f in *.zip; do unzip -o "$f"; done
-          ls -R
-      - name: Build with Maven
+          ls -R | head -n 100
+      - name: Build with Gradle
         run: |
-          POM=$(find . -name "pom.xml" | head -n 1)
-          echo "POM found: $POM"
-          DIR=$(dirname "$POM")
-          cd "$DIR" && mvn clean package
+          GRADLE=$(find . -name "gradlew" | head -n 1)
+          echo "Gradle found: $GRADLE"
+          DIR=$(dirname "$GRADLE")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Warzone-V2
-          path: "**/target/*.jar"
+          path: "**/build/libs/*.jar"
